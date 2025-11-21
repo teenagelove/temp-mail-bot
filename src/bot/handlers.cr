@@ -1,5 +1,6 @@
 require "tourmaline"
 require "../services/mail_api"
+require "../services/content_extractor"
 
 class TempMailBot < Tourmaline::Client
   getter user_emails = Hash(Int64, String).new
@@ -63,7 +64,7 @@ class TempMailBot < Tourmaline::Client
   end
 
   private def send_email_to_user(chat_id : Int64, msg : MailDetails)
-    puts "Log: Sending email #{msg.mail_id} to user #{chat_id}"
+    puts "Log: Sending from #{msg.from_mail} email #{msg.mail_id} to user #{chat_id}"
 
     formatted_date = begin
       Time.parse(msg.date, "%a, %d %b %Y %H:%M:%S %z", Time::Location::UTC)
@@ -72,18 +73,27 @@ class TempMailBot < Tourmaline::Client
       msg.date
     end
 
-    text = <<-MSG
-    📩 **New Message!**
-    
-    **From:** #{msg.from_mail}
-    **Subject:** #{msg.subject}
-    **Time:** #{formatted_date}
-    
-    -------------------
-    
-    #{msg.text || "(No text content)"}
-    MSG
+    raw_text = msg.text || ""
+    smart_content = ContentExtractor.extract(raw_text, msg.subject)
 
-    send_message(chat_id, text, parse_mode: Tourmaline::ParseMode::Markdown)
+    if smart_content
+      text = <<-MSG
+      📩 **New Message!**
+      
+      **From:** #{msg.from_mail}
+      **Subject:** #{msg.subject}
+      **Time:** #{formatted_date}
+      
+      -------------------
+      
+      #{smart_content}
+      MSG
+
+      send_message(chat_id, text, parse_mode: Tourmaline::ParseMode::Markdown)
+    else
+      puts "Log: No code or link found in message #{msg.mail_id}. Skipping."
+    end
+  rescue ex
+    puts "⚠️ Error sending email #{msg.mail_id} to user #{chat_id}: #{ex.message}"
   end
 end
