@@ -1,0 +1,8 @@
+require "spec"
+require "json"
+require "../src/config"
+require "../src/models/mail_list_item"
+require "../src/models/mail_list_response"
+require "../src/models/mail_details"
+require "../src/services/mail_api"
+require "../src/bot/handlers"
