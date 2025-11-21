@@ -4,11 +4,13 @@ describe MailService do
   describe "generate_email" do
     it "should generate a valid email" do
       email = MailService.generate_email
+      parts = email.split("@")
 
       email.should be_a(String)
-      email.should end_with("@any.pink")
-      email.split("@").size.should be > 0
-      email.should match(/^[a-zA-Z0-9._%+-]+@any\.pink$/)
+      parts.size.should eq(2)
+
+      domain = parts[1]
+      Config::MAIL_DOMAIN.should contain(domain)
     end
   end
 end
