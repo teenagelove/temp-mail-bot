@@ -3,7 +3,16 @@ module Config
 
   # API Configuration
   MAIL_API_BASE_URL = "https://tempmail.plus/api/mails/"
-  MAIL_DOMAIN       = "any.pink"
+  MAIL_DOMAIN       = [
+    "mailto.plus",
+    "fexpost.com",
+    "fexbox.org",
+    "rover.info",
+    "chitthi.in",
+    "fextemp.com",
+    "any.pink",
+    "merepost.com",
+  ]
 
   # Bot Configuration
   def self.telegram_bot_token

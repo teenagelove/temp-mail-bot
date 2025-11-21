@@ -6,8 +6,9 @@ require "../models/mail_details"
 
 module MailService
   def self.generate_email : String
-    random_part = Random::Secure.hex(5)
-    return "#{random_part}@#{Config::MAIL_DOMAIN}"
+    local_part = Random::Secure.hex(5)
+    domain_part = Config::MAIL_DOMAIN.sample
+    return "#{local_part}@#{domain_part}"
   end
 
   def self.get_mail_list(address : String) : MailListResponse?
